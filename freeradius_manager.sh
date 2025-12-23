@@ -45,17 +45,23 @@ add_user() {
   read -s -p "Mot de passe : " PASS
   echo
 
-  if grep -q "^$USER " "$USERS_FILE"; then
+  check_include
+
+  if grep -q "^$USER " "$USERS_FILE" 2>/dev/null; then
     echo "⚠️ Utilisateur déjà existant"
     return
   fi
 
+  mkdir -p "$(dirname "$USERS_FILE")"
+  touch "$USERS_FILE"
+
   cp "$USERS_FILE" "$USERS_FILE.bak.$(date +%F_%T)"
   echo "$USER Cleartext-Password := \"$PASS\"" >> "$USERS_FILE"
 
-  echo "[✓] Utilisateur ajouté"
-  log "Ajout utilisateur $USER"
+  echo "[✓] Utilisateur ajouté dans wifi_users"
+  log "Ajout utilisateur WiFi $USER"
 }
+
 
 delete_user() {
   read -p "Nom d'utilisateur à supprimer : " USER
@@ -68,9 +74,10 @@ delete_user() {
   cp "$USERS_FILE" "$USERS_FILE.bak.$(date +%F_%T)"
   sed -i "/^$USER /d" "$USERS_FILE"
 
-  echo "[✓] Utilisateur supprimé"
-  log "Suppression utilisateur $USER"
+  echo "[✓] Utilisateur supprimé de wifi_users"
+  log "Suppression utilisateur WiFi $USER"
 }
+
 
 # ==============================
 # CLIENTS RADIUS
